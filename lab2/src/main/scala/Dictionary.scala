@@ -1,3 +1,4 @@
+import scala.io.Source
 // =====================================================================
 // Ejercicio 2: Cargar diccionarios de entidades
 // =====================================================================
@@ -38,7 +39,27 @@ object Dictionary {
    *
    */
   def loadFromFile(filePath: String, entityType: String): List[NamedEntity] = {
-    ???
+    val source = Source.fromFile(filePath)
+
+    try{
+      val lines = source.getLines().toList
+      val entities = lines.map {
+        line => entityType match{
+
+          case "Person" => new Person(line)
+          case "University" => new University(line)
+          case "ProgrammingLanguage" => new ProgrammingLanguage(line)
+          case "Organization" => new Organization(line)
+          case "Place" => new Place(line)
+          case "Technology" => new Technology(line)
+
+          case _ => throw new IllegalArgumentException(s"Tipo desconocido: $entityType") 
+        }
+      }
+      entities
+    } finally {
+      source.close()
+    }
   }
 
   /**
@@ -50,6 +71,12 @@ object Dictionary {
    *
    */
   def loadAll(): List[NamedEntity] = {
-    ???
+    val people        = loadFromFile("data/people.txt", "Person")
+    val universities  = loadFromFile("data/universities.txt", "University")
+    val languages     = loadFromFile("data/languages.txt", "ProgrammingLanguage")
+    val organizations = loadFromFile("data/organizations.txt", "Organization")
+    val places        = loadFromFile("data/places.txt", "Place")
+
+    people ++ universities ++ languages ++ organizations ++ places
   }
 }
