@@ -60,6 +60,7 @@ object Analyzer {
    *                 )
    */
   def countByType(entities: List[NamedEntity]): Map[String, Int] = {
-    ???
+    // Group by entity type, then count each group.
+    entities.groupBy(_.entityType).view.mapValues(_.size).toMap
   }
 }

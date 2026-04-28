@@ -60,6 +60,11 @@ object Formatters {
    *     University: 2
    */
   def formatEntityStats(counts: Map[String, Int]): String = {
-    ???
+    // Sort by count (desc) and type to keep output stable on ties.
+    val sortedCounts = counts.toSeq.sortBy { case (entityType, count) => (-count, entityType) }
+    // Format each type-count pair and add the header.
+    val lines = sortedCounts.map { case (entityType, count) => s"$entityType: $count" }
+    val header = "=== Estadísticas de entidades ==="
+    (header +: lines).mkString("\n")
   }
 }
