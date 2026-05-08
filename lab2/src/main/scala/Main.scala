@@ -33,6 +33,8 @@ object Main {
     //     1. Detectar entidades
     //     2. Formatear y mostrar el resultado
 // ------------------------------------------------------------------
+    var detectedglobal = List.empty[NamedEntity]
+    
     allPosts.foreach { case (url, titles) =>
       println(s"\nAnalizando posts descargados de: $url")
       titles.foreach { title =>
@@ -40,6 +42,7 @@ object Main {
         val detected = Analyzer.detectEntities(title, dictionary)
         // formatear y mostrar el resultado ejer 4
         println(Formatters.formatNERResult(title, detected))
+        detectedglobal = detectedglobal ++ detected
       }
     }
 
@@ -50,6 +53,9 @@ object Main {
     //   1. Recolectar TODAS las entidades detectadas en todos los posts
     //   2. Contar por tipo
     //   3. Mostrar el resumen
+
+    val mapcounttype = Analyzer.countByType(detectedglobal)
+    println(Formatters.formatEntityStats(mapcounttype))
 
   }
 }
