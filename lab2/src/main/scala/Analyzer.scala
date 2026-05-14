@@ -37,15 +37,15 @@ object Analyzer {
    */
    //mucho mas robusta que la implementacion anterior. 
   def detectEntities(text: String, dictionary: List[NamedEntity]): List[NamedEntity] = {
-  dictionary.filter { entity =>
-    val escapedText = java.util.regex.Pattern.quote(entity.text)
-    // (?i) -> ignore case
-    // (?<!\w) -> lookbehind: no letras/números antes
-    // (?!\w) -> lookahead: no letras/números después
-    val regex = s"(?i)(?<!\\w)$escapedText(?!\\w)".r
-    regex.findFirstIn(text).isDefined
+    dictionary.filter { entity =>
+      val escapedText = java.util.regex.Pattern.quote(entity.text)
+      // (?i) -> ignore case
+      // (?<!\w) -> lookbehind: no letras/números antes
+      // (?!\w) -> lookahead: no letras/números después
+      val regex = s"(?i)(?<!\\w)$escapedText(?!\\w)".r
+      regex.findFirstIn(text).isDefined
+    }
   }
-}
   /**
    * Cuenta cuántas entidades de cada tipo fueron detectadas.
    *
@@ -67,8 +67,21 @@ object Analyzer {
    *                   "University"          -> 1
    *                 )
    */
-  def countByType(entities: List[NamedEntity]): Map[String, Int] = {
     // Group by entity type, then count each group.
-    entities.groupBy(_.entityType).view.mapValues(_.size).toMap
-  }
+   def countByType(entities: List[NamedEntity]): Map[String, Int] = {
+    entities
+    .flatMap { entity =>
+      val subclase = entity.entityType
+      val claseconcreta : Option[String] = entity match {
+            case _: University => Some ("Organization")
+             case _: ProgrammingLanguage => Some ("Technology")
+             case _ => None
+      }
+      List (subclase) ++ claseconcreta
+    } .groupBy(identity)
+    .view
+    .mapValues(_.size)
+    .toMap
+    }
 }
+

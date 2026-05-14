@@ -63,7 +63,29 @@ object Formatters {
     // Sort by count (desc) and type to keep output stable on ties.
     val sortedCounts = counts.toSeq.sortBy { case (entityType, count) => (-count, entityType) }
     // Format each type-count pair and add the header.
-    val lines = sortedCounts.map { case (entityType, count) => s"$entityType: $count" }
+    val orgTotal = counts.getOrElse("Organization", 0)
+    val uniTotal = counts.getOrElse("University", 0)
+    val orgDirectos = orgTotal - uniTotal
+    val progLangTotal = counts.getOrElse("ProgrammingLanguage", 0)
+    val techTotal = counts.getOrElse("Technology", 0) 
+    val StringOrg = "Organization: " + orgTotal + 
+                    "\n   University: " + uniTotal +
+                    "\n   (Organization directa): " + orgDirectos
+    val StringTech = "Technology: " + techTotal +
+                      "\n   Programming Language: " + progLangTotal
+    val lines = sortedCounts.flatMap {
+    case ("Organization", _) =>
+      Some(StringOrg) // tu bloque jerárquico armado antes
+    case ("Technology", _) =>
+      Some(StringTech) // tu bloque jerárquico armado antes
+    case ("University", _) =>
+      None // lo ignorás porque ya está dentro de Organization
+    case ("ProgrammingLanguage", _) =>
+      None // lo ignorás porque ya está dentro de Technology
+    case (entityType, count) =>
+      Some(s"$entityType: $count") // resto de tipos planos
+  }
+
     val header = "=== Estadísticas de entidades ==="
     (header +: lines).mkString("\n")
   }
