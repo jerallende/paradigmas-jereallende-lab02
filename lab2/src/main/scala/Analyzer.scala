@@ -1,3 +1,4 @@
+import scala.util.matching.Regex
 // =====================================================================
 // Ejercicios 3 y 5: Detección y conteo de entidades
 // =====================================================================
@@ -34,10 +35,17 @@ object Analyzer {
    *                    Person("Martin Odersky")
    *                  )
    */
+   //mucho mas robusta que la implementacion anterior. 
   def detectEntities(text: String, dictionary: List[NamedEntity]): List[NamedEntity] = {
-    dictionary.filter(entity => text.contains(entity.text))
+  dictionary.filter { entity =>
+    val escapedText = java.util.regex.Pattern.quote(entity.text)
+    // (?i) -> ignore case
+    // (?<!\w) -> lookbehind: no letras/números antes
+    // (?!\w) -> lookahead: no letras/números después
+    val regex = s"(?i)(?<!\\w)$escapedText(?!\\w)".r
+    regex.findFirstIn(text).isDefined
   }
-
+}
   /**
    * Cuenta cuántas entidades de cada tipo fueron detectadas.
    *
